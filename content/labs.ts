@@ -1,0 +1,145 @@
+import type { Lab } from "@/lib/types";
+
+export const LABS: Lab[] = [
+  {
+    id: "lab-home-soc",
+    title: "Home SOC with Security Onion",
+    summary:
+      "Deploy a free SOC stack — Suricata, Zeek, Stenographer, Elastic — on a single VM and ingest your home network traffic.",
+    outcomes: [
+      "Hands-on with the same tooling shipped in many SOC stacks",
+      "Tune basic detections; investigate alerts in Hunt and Kibana",
+      "Practice pivoting between PCAP, alerts, and host data",
+    ],
+    hardware: [
+      { name: "Spare desktop or laptop (16 GB RAM, 200 GB SSD recommended)", estCost: "Free if you have one" },
+      { name: "Or a NUC (i5, 16 GB RAM)", url: "https://www.intel.com/content/www/us/en/products/details/nuc.html", estCost: "$400–700 CAD" },
+    ],
+    software: [
+      { name: "Security Onion", url: "https://securityonionsolutions.com/" },
+      { name: "VirtualBox / VMware (alternative for VM-only)", url: "https://www.virtualbox.org/" },
+    ],
+    steps: [
+      "Download the Security Onion ISO (free).",
+      "Install in standalone mode on the host (or as a VM with bridged networking).",
+      "Walk the post-install setup wizard — pick the eval profile.",
+      "Configure your home router to span/mirror traffic to the sensor NIC, OR use a TAP, OR generate traffic on the Onion host itself.",
+      "Generate traffic — browse, run a TLS handshake to a deliberately weak target, fire some Nmap from another host.",
+      "Open Kibana and confirm Suricata / Zeek logs flowing.",
+      "Open Hunt and run a few default queries.",
+      "Tune one noisy rule.",
+    ],
+    estCost: "$0 if you reuse hardware; up to ~$700 CAD for a dedicated NUC.",
+    estTimeHours: 8,
+  },
+  {
+    id: "lab-pfsense",
+    title: "pfSense Firewall + IDS Lab",
+    summary:
+      "Stand up pfSense as a router/firewall with Suricata. Practice writing rules and segmenting networks.",
+    outcomes: [
+      "Build muscle memory for firewall rule design",
+      "Configure aliases, NAT, port forwards, and IDS rules",
+      "Segment a 'guest' subnet and observe blocked traffic",
+    ],
+    hardware: [
+      { name: "Mini-PC with 2+ NICs (Protectli or similar)", url: "https://protectli.com/", estCost: "$250–400 CAD" },
+      { name: "Or repurpose an old PC with a USB Ethernet adapter", estCost: "Free–$30" },
+    ],
+    software: [{ name: "pfSense CE", url: "https://www.pfsense.org/" }],
+    steps: [
+      "Install pfSense on the mini-PC.",
+      "Configure WAN/LAN interfaces.",
+      "Set up DHCP on LAN.",
+      "Create an alias for IoT devices and a rule blocking them from corp subnet.",
+      "Install the Suricata package; download a free ETOpen rules feed.",
+      "Generate test traffic and verify Suricata alerts.",
+    ],
+    estCost: "$0–400 CAD",
+    estTimeHours: 6,
+  },
+  {
+    id: "lab-splunk-free",
+    title: "Splunk Free for Log Analysis",
+    summary: "Install Splunk Free locally, ingest your endpoint and home router logs, and write your first detections.",
+    outcomes: ["Get fluent in SPL on real data you generate", "Build a dashboard for your home network"],
+    hardware: [{ name: "Any laptop or desktop with 4+ GB RAM" }],
+    software: [
+      { name: "Splunk Enterprise Free (500 MB/day cap, free)", url: "https://www.splunk.com/en_us/download/splunk-enterprise.html" },
+      { name: "Universal Forwarder", url: "https://www.splunk.com/en_us/download/universal-forwarder.html" },
+    ],
+    steps: [
+      "Install Splunk Enterprise Free locally.",
+      "Install the Universal Forwarder on a host you want to monitor.",
+      "Configure the forwarder to ship /var/log/auth.log (or Windows Security log).",
+      "Install the Splunk App for Sysmon and the related TA.",
+      "Build a simple dashboard for failed logons.",
+      "Write a saved search with an email/notable trigger.",
+    ],
+    estCost: "Free",
+    estTimeHours: 5,
+  },
+  {
+    id: "lab-dvwa-juiceshop",
+    title: "Web App Vuln Lab — DVWA + Juice Shop",
+    summary:
+      "Run two vulnerable web apps locally in Docker and practice OWASP Top 10 attacks in a safe environment.",
+    outcomes: ["Practice SQLi, XSS, command injection, IDOR, SSRF, and broken auth"],
+    hardware: [{ name: "Any laptop with Docker installed" }],
+    software: [
+      { name: "Docker Desktop / Docker Engine", url: "https://www.docker.com/" },
+      { name: "OWASP Juice Shop image", url: "https://owasp.org/www-project-juice-shop/" },
+      { name: "DVWA image", url: "https://github.com/digininja/DVWA" },
+    ],
+    steps: [
+      "Pull and run Juice Shop: docker run -p 3000:3000 bkimminich/juice-shop",
+      "Pull and run DVWA: docker run -p 80:80 vulnerables/web-dvwa",
+      "Configure Burp Suite Community as a proxy.",
+      "Walk PortSwigger's Web Security Academy alongside.",
+      "Try at least 10 Juice Shop challenges.",
+    ],
+    estCost: "Free",
+    estTimeHours: 10,
+  },
+  {
+    id: "lab-pi-sensor",
+    title: "Raspberry Pi Network Sensor",
+    summary: "Repurpose a Raspberry Pi as a passive Zeek sensor on your home network.",
+    outcomes: ["Run Zeek on a low-power device", "Generate conn / dns / http logs and analyze them"],
+    hardware: [
+      { name: "Raspberry Pi 4 (4 GB)", url: "https://www.raspberrypi.com/products/raspberry-pi-4-model-b/", estCost: "$70 CAD" },
+      { name: "MicroSD card 32 GB+", estCost: "$15 CAD" },
+      { name: "USB-Ethernet adapter (for monitor port)", estCost: "$20 CAD" },
+    ],
+    software: [
+      { name: "Raspberry Pi OS Lite", url: "https://www.raspberrypi.com/software/" },
+      { name: "Zeek", url: "https://zeek.org/" },
+    ],
+    steps: [
+      "Flash Raspberry Pi OS to the SD card.",
+      "Build/install Zeek (apt or from source).",
+      "Configure your router to mirror traffic to the Pi's monitoring interface, or place it inline as a span.",
+      "Tail conn.log; verify connections are being logged.",
+      "Practice writing one custom Zeek script.",
+    ],
+    estCost: "~$110 CAD",
+    estTimeHours: 6,
+  },
+  {
+    id: "lab-velociraptor",
+    title: "Velociraptor for Endpoint IR",
+    summary: "Stand up the open-source DFIR tool Velociraptor, deploy a client, and run hunts.",
+    outcomes: ["Hands-on with VQL queries", "Practice live triage at scale"],
+    hardware: [{ name: "VM or workstation, 8 GB RAM" }],
+    software: [{ name: "Velociraptor (free, open source)", url: "https://docs.velociraptor.app/" }],
+    steps: [
+      "Download the single-binary Velociraptor server.",
+      "Generate a config and start the server.",
+      "Build a Windows client MSI and deploy on a test VM.",
+      "Run the 'Generic.Client.Info' artifact.",
+      "Try a hunt across all clients.",
+    ],
+    estCost: "Free",
+    estTimeHours: 4,
+  },
+];
